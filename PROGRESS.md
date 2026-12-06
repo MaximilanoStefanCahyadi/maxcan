@@ -85,6 +85,8 @@ scroll smoothness on a mid-range phone, and the camera screen's text and icons (
 - New auth users receive a `profiles` row through `supabase/migrations/20261206000000_create_profiles.sql`; row-level security restricts profile access to its owner.
 - Supabase URL and publishable key are compile-time values (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); no credentials are committed.
 - Added a browser scan flow: image upload/camera capture, per-user cloud document/page storage, image normalization, auto-crop/filter/rotate/adjust editor, JPG downloads, and PDF export. Native scanning and its local repository remain unchanged.
+- Matched the web Home/Files/Me structure to the native app, including the quick-action grid, Recent list, floating camera button, account stats, and bottom navigation; kept cloud-backed web data separate from native file-path screens.
+- Feature gaps: the native Polaroid editor is not yet ported to web. OCR, ID cards, advanced PDF tools, and smart eraser are still placeholders in the native action grid too. Web PDF import, manual crop adjustment, and page reordering also remain to be implemented.
 - Added `supabase/migrations/20261206000001_create_web_scans.sql` for scan metadata, a private image bucket, and owner-only RLS/Storage policies.
 - Added a correctly located GitHub Actions workflow that installs Flutter, runs checks, links/pulls the Vercel project, builds a prebuilt deployment, and deploys production with the Vercel CLI.
 - `flutter analyze`, all 17 Flutter tests, and a release `flutter build web` with sample compile-time Supabase values pass. Apply both migrations in order, configure Supabase email confirmation and Vercel/GitHub settings, then deploy to verify against the live project.

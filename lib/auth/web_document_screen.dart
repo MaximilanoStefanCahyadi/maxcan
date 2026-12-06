@@ -1,15 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:image_picker/image_picker.dart';
-import 'package:image/image.dart' as img;
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 
 import '../clay.dart';
 import '../data/web_scan_repository.dart';
 import '../scanner/web_image_processor.dart';
 import '../ui.dart';
 import '../web/web_download.dart';
+import '../web/web_export.dart';
 import 'web_page_editor_screen.dart';
 
 class WebDocumentScreen extends StatefulWidget {
@@ -189,41 +185,12 @@ class _WebDocumentScreenState extends State<WebDocumentScreen> {
     if (document == null || document.pages.isEmpty || _busy) return;
     setState(() => _busy = true);
     try {
-      final pdf = pw.Document();
-      for (final page in document.pages) {
-        final bytes = await _repository.downloadRenderedPage(page);
-        final decoded = await _decodeDimensions(bytes);
-        final ratio = decoded.$2 / decoded.$1;
-        final image = pw.MemoryImage(bytes);
-        pdf.addPage(
-          pw.Page(
-            pageFormat: PdfPageFormat(595.28, 595.28 * ratio),
-            margin: pw.EdgeInsets.zero,
-            build: (_) =>
-                pw.SizedBox.expand(child: pw.Image(image, fit: pw.BoxFit.fill)),
-          ),
-        );
-      }
-      final safeTitle =
-          document.title.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_');
-      downloadBytes(
-        await pdf.save(),
-        '$safeTitle.pdf',
-        'application/pdf',
-      );
+      await downloadDocumentPdf(_repository, document);
     } catch (error) {
       if (mounted) _showMessage('Could not export PDF: $error');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<(int, int)> _decodeDimensions(Uint8List bytes) async {
-    final image = img.decodeImage(bytes);
-    if (image == null) {
-      throw const FormatException('Could not decode page image.');
-    }
-    return (image.width, image.height);
   }
 
   void _showMessage(String message) {

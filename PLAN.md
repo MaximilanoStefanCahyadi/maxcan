@@ -335,4 +335,6 @@ edits are stored in the user's private Supabase database rows and Storage folder
 - Never put a Supabase `service_role` or secret key in Flutter or Vercel client build variables. The publishable key is intended for client apps and is constrained by database RLS.
 - The database stores a profile row per auth user and scan document/page metadata. Authenticated users can access only their own rows and Storage objects; profile creation is handled by a database trigger.
 - Browser users can import multiple images, capture using a supported browser camera, auto-crop/filter/rotate/adjust pages, rename and delete documents/pages, download JPG pages, and export a PDF.
+- The web Home, Files, and Me tabs now follow the native app's layout, action grid, Recent list, camera button, and bottom navigation while using browser-safe cloud storage. Native-only features still need web-specific ports; platform-specific file-path screens cannot simply be reused.
+- The native Polaroid editor works on-device but is not yet available in the browser. OCR, ID cards, advanced PDF tools, and smart eraser are still placeholders in the native action grid as well.
 - Supabase migrations and Vercel/GitHub settings are external setup steps; a successful local web build does not apply the migrations or deploy the app.
