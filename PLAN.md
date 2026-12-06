@@ -1,15 +1,16 @@
-# Doc Scanner: Local App Plan
+# Doc Scanner: Product Plan
 
-Scope: **the app on the device only.** Layout, design and features first. Accounts, cloud sync and any
-database server are parked at the end (section 8) and are not part of this plan's phases.
+Native scanning continues to use local storage. The web app uses Supabase accounts and cloud storage so
+people can scan, edit, and export documents in a browser.
 
 The current app (scan, crop, filters, PDF/image/long-image export) is the starting point.
 
 ## 0. Summary
 
-**Current status:** Phases 0-3 and the core Phase 4 editing milestone are implemented and verified with
-`flutter analyze` and Flutter tests. Camera behavior, crop feel, and large-photo performance still need device
-verification; the detector fallback and Phase 4b annotation tools remain.
+**Current status:** Native phases 0-3 and the core Phase 4 editing milestone are implemented. The Supabase-backed
+web scanner is implemented and verified with `flutter analyze`, Flutter tests, and a release web build. Camera
+behavior, crop feel, and large-photo performance still need device verification; the detector fallback and Phase
+4b annotation tools remain.
 
 | # | Workstream | What it is | Layout change? | Status |
 |---|---|---|---|---|
@@ -320,15 +321,18 @@ Collage (2 x 2 or scattered), stickers and tape, a "developing" reveal animation
 
 ## 12. Accounts, database, and web deployment
 
-Supabase email/password authentication and user profiles are the first backend step.
-Document sync remains deferred; scanner documents stay local on native devices for this phase.
+Supabase email/password authentication and user profiles are used by the web app. Web scans, page images, and
+edits are stored in the user's private Supabase database rows and Storage folder; native scans remain local.
 
-- Apply `supabase/migrations/20261206000000_create_profiles.sql` in the Supabase SQL Editor.
-- Configure the Supabase Auth email provider and its confirmation-email redirect URLs for the deployed web origin.
+- Apply `supabase/migrations/20261206000000_create_profiles.sql`, then
+  `supabase/migrations/20261206000001_create_web_scans.sql` in the Supabase SQL Editor (or with Supabase CLI).
+- To allow immediate email/password sign-in without verification, turn off **Confirm email** in Supabase
+  Authentication settings. Configure the deployed web origin under the Auth URL configuration as needed.
 - GitHub Actions is the deployment builder: `.github/workflows/deploy.yml` installs Flutter 3.50.1, runs analysis/tests, pulls the linked Vercel project's Production environment, builds its prebuilt output, and deploys it. The Vercel CLI recreates the ignored `.vercel/project.json` link from the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` GitHub secrets.
 - Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` as GitHub Actions secrets. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as Production environment variables in the Vercel project; `vercel pull` makes them available to the build command in the root `vercel.json`, and the workflow fails clearly if either is missing.
 - Set the Vercel Git project's Root Directory to the repository root. Since GitHub Actions deploys the prebuilt output, configure Vercel's Ignored Build Step as `exit 0` to prevent Vercel's separate Git builder from trying to run Flutter without an SDK. The GitHub Action remains responsible for production deploys.
 - `vercel.json` contains the Flutter build command, output directory, SPA rewrite, and no-cache headers used by `vercel build` in the GitHub runner.
 - Never put a Supabase `service_role` or secret key in Flutter or Vercel client build variables. The publishable key is intended for client apps and is constrained by database RLS.
-- The database currently stores a profile row per auth user. Authenticated users can read their own profile and update only `display_name`; profile creation is handled by a database trigger.
-- Next backend phase: a `RemoteDocRepository`, private Supabase Storage for page images, per-user policies, and sync/conflict handling. Do not treat the current local JSON repository as cross-device storage.
+- The database stores a profile row per auth user and scan document/page metadata. Authenticated users can access only their own rows and Storage objects; profile creation is handled by a database trigger.
+- Browser users can import multiple images, capture using a supported browser camera, auto-crop/filter/rotate/adjust pages, rename and delete documents/pages, download JPG pages, and export a PDF.
+- Supabase migrations and Vercel/GitHub settings are external setup steps; a successful local web build does not apply the migrations or deploy the app.

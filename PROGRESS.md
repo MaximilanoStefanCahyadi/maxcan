@@ -9,7 +9,7 @@ Project folder: `maxscan/`.
 
 | Phase | Status | Verification |
 |---|---|---|
-| Supabase auth / web foundation | DONE | VERIFIED: analyzer, Flutter tests, configured web release build |
+| Supabase auth / web scanning | DONE | VERIFIED: analyzer, all Flutter tests, configured web release build; live Supabase migration and deployment still need setup |
 | 0 Housekeeping | DONE | VERIFIED |
 | 1 Clay theme | DONE | VERIFIED via analyzer; look and feel needs your eyes on a device |
 | 2 Data model | DONE | VERIFIED: migration, metadata persistence tests, analyzer |
@@ -84,5 +84,7 @@ scroll smoothness on a mid-range phone, and the camera screen's text and icons (
 - Added Supabase email/password sign-up and sign-in, an auth gate, and sign-out.
 - New auth users receive a `profiles` row through `supabase/migrations/20261206000000_create_profiles.sql`; row-level security restricts profile access to its owner.
 - Supabase URL and publishable key are compile-time values (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); no credentials are committed.
-- Added a correctly located GitHub Actions workflow that installs Flutter, runs checks, links/pulls the Vercel project, builds a prebuilt deployment, and deploys production with the Vercel CLI. The authenticated web landing page reads the profile from Supabase; document scanning remains native/local until cloud sync is implemented.
-- `flutter analyze`, `flutter test`, and a configured `flutter build web --release` pass. Apply the migration and configure Supabase/Vercel project settings before deployment.
+- Added a browser scan flow: image upload/camera capture, per-user cloud document/page storage, image normalization, auto-crop/filter/rotate/adjust editor, JPG downloads, and PDF export. Native scanning and its local repository remain unchanged.
+- Added `supabase/migrations/20261206000001_create_web_scans.sql` for scan metadata, a private image bucket, and owner-only RLS/Storage policies.
+- Added a correctly located GitHub Actions workflow that installs Flutter, runs checks, links/pulls the Vercel project, builds a prebuilt deployment, and deploys production with the Vercel CLI.
+- `flutter analyze`, all 17 Flutter tests, and a release `flutter build web` with sample compile-time Supabase values pass. Apply both migrations in order, configure Supabase email confirmation and Vercel/GitHub settings, then deploy to verify against the live project.
