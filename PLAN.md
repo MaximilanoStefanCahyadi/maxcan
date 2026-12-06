@@ -325,9 +325,10 @@ Document sync remains deferred; scanner documents stay local on native devices f
 
 - Apply `supabase/migrations/20261206000000_create_profiles.sql` in the Supabase SQL Editor.
 - Configure the Supabase Auth email provider and its confirmation-email redirect URLs for the deployed web origin.
-- Build with the Supabase project URL and publishable client key supplied at build time:
-  `flutter build web --release --dart-define=SUPABASE_URL=<project-url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>`
-- Add the same two values as Vercel environment variables. `vercel.json` runs `scripts/vercel-build.sh`, which downloads and checksum-verifies Flutter stable 3.50.1 when the SDK is not already installed, builds `build/web`, and routes browser paths to the Flutter entry point. Override the `FLUTTER_VERSION` Vercel environment variable when intentionally changing the pinned SDK.
+- GitHub Actions is the deployment builder: `.github/workflows/deploy.yml` installs Flutter 3.50.1, runs analysis/tests, pulls the linked Vercel project's Production environment, builds its prebuilt output, and deploys it. The Vercel CLI recreates the ignored `.vercel/project.json` link from the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` GitHub secrets.
+- Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` as GitHub Actions secrets. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as Production environment variables in the Vercel project; `vercel pull` makes them available to the build command in the root `vercel.json`, and the workflow fails clearly if either is missing.
+- Set the Vercel Git project's Root Directory to the repository root. Since GitHub Actions deploys the prebuilt output, configure Vercel's Ignored Build Step as `exit 0` to prevent Vercel's separate Git builder from trying to run Flutter without an SDK. The GitHub Action remains responsible for production deploys.
+- `vercel.json` contains the Flutter build command, output directory, SPA rewrite, and no-cache headers used by `vercel build` in the GitHub runner.
 - Never put a Supabase `service_role` or secret key in Flutter or Vercel client build variables. The publishable key is intended for client apps and is constrained by database RLS.
 - The database currently stores a profile row per auth user. Authenticated users can read their own profile and update only `display_name`; profile creation is handled by a database trigger.
 - Next backend phase: a `RemoteDocRepository`, private Supabase Storage for page images, per-user policies, and sync/conflict handling. Do not treat the current local JSON repository as cross-device storage.

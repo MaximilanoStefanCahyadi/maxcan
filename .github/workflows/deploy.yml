@@ -1,0 +1,69 @@
+name: Flutter web and Vercel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+      - name: Validate Vercel credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Missing VERCEL_TOKEN secret"; exit 1; }
+          test -n "$VERCEL_ORG_ID" || { echo "::error::Missing VERCEL_ORG_ID secret"; exit 1; }
+          test -n "$VERCEL_PROJECT_ID" || { echo "::error::Missing VERCEL_PROJECT_ID secret"; exit 1; }
+
+      - name: Link project and pull Vercel settings
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Validate Supabase build settings
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          env_file=".vercel/.env.production.local"
+          test -f "$env_file" || { echo "::error::Vercel production environment file was not created"; exit 1; }
+          for key in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+            value="$(sed -n "s/^${key}=//p" "$env_file" | head -n 1 | tr -d '\r')"
+            if [ -z "$value" ] || [ "$value" = '""' ] || [ "$value" = "''" ]; then
+              echo "::error::Missing $key in Vercel Production environment"
+              exit 1
+            fi
+          done
+
+      - name: Build Vercel output
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy production
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
