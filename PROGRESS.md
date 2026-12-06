@@ -84,5 +84,5 @@ scroll smoothness on a mid-range phone, and the camera screen's text and icons (
 - Added Supabase email/password sign-up and sign-in, an auth gate, and sign-out.
 - New auth users receive a `profiles` row through `supabase/migrations/20261206000000_create_profiles.sql`; row-level security restricts profile access to its owner.
 - Supabase URL and publishable key are compile-time values (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); no credentials are committed.
-- Added Vercel static-output/rewrite configuration. The authenticated web landing page reads the profile from Supabase; document scanning remains native/local until cloud sync is implemented.
+- Added Vercel build configuration and a script that downloads/checksums a pinned Flutter SDK when needed. The authenticated web landing page reads the profile from Supabase; document scanning remains native/local until cloud sync is implemented.
 - `flutter analyze`, `flutter test`, and a configured `flutter build web --release` pass. Apply the migration and configure Supabase/Vercel project settings before deployment.
