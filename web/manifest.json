@@ -1,11 +1,11 @@
 {
-    "name": "maxscan",
-    "short_name": "maxscan",
+    "name": "Doc Scanner",
+    "short_name": "Doc Scanner",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#337EEE",
+    "description": "Scan and manage your documents with Doc Scanner.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

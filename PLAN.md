@@ -318,13 +318,16 @@ Collage (2 x 2 or scattered), stickers and tape, a "developing" reveal animation
 
 ---
 
-## 12. Parked: accounts and cloud sync
+## 12. Accounts, database, and web deployment
 
-Not planned for now. Notes kept so the decision isn't lost:
+Supabase email/password authentication and user profiles are the first backend step.
+Document sync remains deferred; scanner documents stay local on native devices for this phase.
 
-- **Leaning Supabase over Firebase:** the free tier includes file storage without a card, and documents with ordered pages fit Postgres tables well.
-  Firebase's image storage has required the paid Blaze plan for new projects (check current pricing). Neither is decided.
-- **Things either backend would need:** sign in with Email and Google (plus Apple on iOS, which App Store rules require when other social login is offered),
-  guest accounts that can be upgraded, in-app account deletion (both app stores require it), and strict per-user access rules.
-- **What is already prepared:** `DocRepository`, random UUIDs and `updatedAt` (section 3). The Me tab keeps a place for an account section.
-- When you pick it up, the work is a new `RemoteDocRepository`, a sync queue (last-write-wins on `updatedAt`), and the sign-in screens in the clay style.
+- Apply `supabase/migrations/20261206000000_create_profiles.sql` in the Supabase SQL Editor.
+- Configure the Supabase Auth email provider and its confirmation-email redirect URLs for the deployed web origin.
+- Build with the Supabase project URL and publishable client key supplied at build time:
+  `flutter build web --release --dart-define=SUPABASE_URL=<project-url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>`
+- Add the same two values as Vercel environment variables. `vercel.json` serves `build/web` and routes browser paths to the Flutter entry point. Ensure the Vercel build environment has the Flutter SDK; otherwise build the web output in CI and publish that output to Vercel.
+- Never put a Supabase `service_role` or secret key in Flutter or Vercel client build variables. The publishable key is intended for client apps and is constrained by database RLS.
+- The database currently stores a profile row per auth user. Authenticated users can read their own profile and update only `display_name`; profile creation is handled by a database trigger.
+- Next backend phase: a `RemoteDocRepository`, private Supabase Storage for page images, per-user policies, and sync/conflict handling. Do not treat the current local JSON repository as cross-device storage.

@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../auth/supabase_config.dart';
 import '../data/doc_repository.dart';
 import '../data/doc_repository_provider.dart';
 import '../flow.dart';
@@ -773,6 +775,9 @@ class _MeTab extends StatelessWidget {
         builder: (context, _) {
           final docs = DocRepositoryProvider.instance.docs;
           final pages = docs.fold<int>(0, (n, d) => n + d.pages.length);
+          final user = SupabaseConfig.isConfigured
+              ? Supabase.instance.client.auth.currentUser
+              : null;
           return Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -788,15 +793,27 @@ class _MeTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Local account',
+                Text(
+                  user?.email ?? 'Local account',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Everything stays on this device',
+                Text(
+                  user == null
+                      ? 'Everything stays on this device'
+                      : 'Signed in to your Supabase account',
                   style: TextStyle(color: AppColors.dim, fontSize: 13),
                 ),
+                if (user != null) ...[
+                  const SizedBox(height: 8),
+                  _ProfileName(userId: user.id),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: () => _signOut(context),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Sign out'),
+                  ),
+                ],
                 const SizedBox(height: 28),
                 Container(
                   padding: const EdgeInsets.all(18),
@@ -819,6 +836,63 @@ class _MeTab extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } on AuthException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not sign out: ${error.message}')),
+        );
+      }
+    }
+  }
+}
+
+class _ProfileName extends StatefulWidget {
+  const _ProfileName({required this.userId});
+  final String userId;
+
+  @override
+  State<_ProfileName> createState() => _ProfileNameState();
+}
+
+class _ProfileNameState extends State<_ProfileName> {
+  late Future<String?> _profileName;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileName = _loadProfileName();
+  }
+
+  Future<String?> _loadProfileName() async {
+    final profile = await Supabase.instance.client
+        .from('profiles')
+        .select('display_name')
+        .eq('id', widget.userId)
+        .maybeSingle();
+    final name = profile?['display_name'];
+    return name is String && name.isNotEmpty ? name : null;
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+        future: _profileName,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Text(
+              'Could not load profile: ${snapshot.error}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.red, fontSize: 12),
+            );
+          }
+          final name = snapshot.data;
+          if (name == null || name.isEmpty) return const SizedBox.shrink();
+          return Text(name, style: const TextStyle(color: AppColors.dim));
+        },
+      );
 }
 
 class _Stat extends StatelessWidget {

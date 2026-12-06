@@ -9,6 +9,7 @@ Project folder: `maxscan/`.
 
 | Phase | Status | Verification |
 |---|---|---|
+| Supabase auth / web foundation | DONE | VERIFIED: analyzer, Flutter tests, configured web release build |
 | 0 Housekeeping | DONE | VERIFIED |
 | 1 Clay theme | DONE | VERIFIED via analyzer; look and feel needs your eyes on a device |
 | 2 Data model | DONE | VERIFIED: migration, metadata persistence tests, analyzer |
@@ -77,3 +78,11 @@ scroll smoothness on a mid-range phone, and the camera screen's text and icons (
 - Added optional one-second stable-edge auto-capture, batch capture/review, and tap-to-focus/exposure controls.
 - The circular crop loupe was completed early in Phase 3.
 - `flutter analyze` and all 14 Flutter tests pass. Camera-device behavior and the low-contrast detector fallback remain to verify/follow up.
+
+## Supabase auth and web foundation
+
+- Added Supabase email/password sign-up and sign-in, an auth gate, and sign-out.
+- New auth users receive a `profiles` row through `supabase/migrations/20261206000000_create_profiles.sql`; row-level security restricts profile access to its owner.
+- Supabase URL and publishable key are compile-time values (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); no credentials are committed.
+- Added Vercel static-output/rewrite configuration. The authenticated web landing page reads the profile from Supabase; document scanning remains native/local until cloud sync is implemented.
+- `flutter analyze`, `flutter test`, and a configured `flutter build web --release` pass. Apply the migration and configure Supabase/Vercel project settings before deployment.
