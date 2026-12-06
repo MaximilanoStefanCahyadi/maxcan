@@ -6,30 +6,30 @@ Color _lighten(Color c, double t) => Color.lerp(c, const Color(0xFFFFFFFF), t)!;
 /// The two shadows that make a surface look like clay lit from the top-left:
 /// a white highlight up-left and a soft shadow, tinted toward blue, down-right.
 List<BoxShadow> clayShadows(Color base, {double depth = 1}) => [
-  BoxShadow(
-    color: const Color(0xFFFFFFFF),
-    offset: Offset(-5 * depth, -5 * depth),
-    blurRadius: 12 * depth,
-  ),
-  BoxShadow(
-    color: Color.lerp(base, ClayColors.shadowBase, 0.55)!.withAlpha(62),
-    offset: Offset(7 * depth, 9 * depth),
-    blurRadius: 22 * depth,
-  ),
-];
+      BoxShadow(
+        color: const Color(0xFFFFFFFF),
+        offset: Offset(-5 * depth, -5 * depth),
+        blurRadius: 12 * depth,
+      ),
+      BoxShadow(
+        color: Color.lerp(base, ClayColors.shadowBase, 0.55)!.withAlpha(62),
+        offset: Offset(7 * depth, 9 * depth),
+        blurRadius: 22 * depth,
+      ),
+    ];
 
 /// Big white sheet with a soft upward shadow (Recent panel, nav bar, bottom bars).
 BoxDecoration claySheet({double topRadius = 30}) => BoxDecoration(
-  color: const Color(0xFFFFFFFF),
-  borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
-  boxShadow: [
-    BoxShadow(
-      color: ClayColors.shadowBase.withAlpha(34),
-      offset: const Offset(0, -8),
-      blurRadius: 26,
-    ),
-  ],
-);
+      color: const Color(0xFFFFFFFF),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
+      boxShadow: [
+        BoxShadow(
+          color: ClayColors.shadowBase.withAlpha(34),
+          offset: const Offset(0, -8),
+          blurRadius: 26,
+        ),
+      ],
+    );
 
 /// A clay surface. With [onTap] or [onLongPress] it also animates a press (scale + flatter shadow).
 class ClayCard extends StatefulWidget {
@@ -356,58 +356,63 @@ class ClayNavBar extends StatelessWidget {
       decoration: claySheet(topRadius: 26),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onTap(i),
-                    child: Center(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: i == index
-                              ? ClayColors.primary.withAlpha(30)
-                              : const Color(0x00000000),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              i == index ? items[i].activeIcon : items[i].icon,
-                              size: 25,
-                              color: i == index
-                                  ? ClayColors.primaryDeep
-                                  : ClayColors.textSecondary,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[i].label,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: i == index
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
+        child: SizedBox(
+          height: 62,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onTap(i),
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: i == index
+                                ? ClayColors.primary.withAlpha(30)
+                                : const Color(0x00000000),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                i == index
+                                    ? items[i].activeIcon
+                                    : items[i].icon,
+                                size: 25,
                                 color: i == index
                                     ? ClayColors.primaryDeep
                                     : ClayColors.textSecondary,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                items[i].label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: i == index
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: i == index
+                                      ? ClayColors.primaryDeep
+                                      : ClayColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
