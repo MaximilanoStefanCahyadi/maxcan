@@ -1,0 +1,68 @@
+[
+  {
+    "id": "classic600",
+    "name": "Classic 600",
+    "outerAspectRatio": 0.82243,
+    "photoAspectRatio": 1.0,
+    "window": [0.05, 0.055, 0.9, 0.738],
+    "caption": [0.08, 0.82, 0.84, 0.14],
+    "paper": "#FFFDF9",
+    "captionInk": "#303030",
+    "texture": 0.0
+  },
+  {
+    "id": "sx70",
+    "name": "SX-70",
+    "outerAspectRatio": 0.82243,
+    "photoAspectRatio": 1.0,
+    "window": [0.05, 0.055, 0.9, 0.738],
+    "caption": [0.08, 0.82, 0.84, 0.14],
+    "paper": "#F8F1E5",
+    "captionInk": "#493B2E",
+    "texture": 0.04
+  },
+  {
+    "id": "instaxMini",
+    "name": "Instax Mini",
+    "outerAspectRatio": 0.62791,
+    "photoAspectRatio": 0.74194,
+    "window": [0.074, 0.06, 0.852, 0.721],
+    "caption": [0.08, 0.82, 0.84, 0.12],
+    "paper": "#FFFDFC",
+    "captionInk": "#303030",
+    "texture": 0.0
+  },
+  {
+    "id": "instaxWide",
+    "name": "Instax Wide",
+    "outerAspectRatio": 1.25581,
+    "photoAspectRatio": 1.59677,
+    "window": [0.0417, 0.08, 0.9166, 0.721],
+    "caption": [0.06, 0.83, 0.88, 0.12],
+    "paper": "#FFFDFC",
+    "captionInk": "#303030",
+    "texture": 0.0
+  },
+  {
+    "id": "black",
+    "name": "Black frame",
+    "outerAspectRatio": 0.82243,
+    "photoAspectRatio": 1.0,
+    "window": [0.05, 0.055, 0.9, 0.738],
+    "caption": [0.08, 0.82, 0.84, 0.14],
+    "paper": "#161616",
+    "captionInk": "#FFFFFF",
+    "texture": 0.0
+  },
+  {
+    "id": "vintageCream",
+    "name": "Vintage cream",
+    "outerAspectRatio": 0.82243,
+    "photoAspectRatio": 1.0,
+    "window": [0.05, 0.055, 0.9, 0.738],
+    "caption": [0.08, 0.82, 0.84, 0.14],
+    "paper": "#F3E5CA",
+    "captionInk": "#5D452F",
+    "texture": 0.12
+  }
+]
